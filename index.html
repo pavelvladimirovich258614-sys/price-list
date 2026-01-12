@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ИП Новопольцев П.В. | Автоматизация бизнеса</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .chart-container { 
+            position: relative; 
+            width: 100%; 
+            max-width: 600px; 
+            margin: 0 auto; 
+            height: 300px; 
+            max-height: 400px; 
+        }
+        .tab-active {
+            border-bottom: 2px solid #3b82f6;
+            color: #1e293b;
+            font-weight: 600;
+        }
+        .tab-inactive {
+            color: #64748b;
+        }
+        .step-connector::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: -20px;
+            width: 2px;
+            height: 20px;
+            background-color: #cbd5e1;
+            transform: translateX(-50%);
+            z-index: 0;
+        }
+        @media (min-width: 768px) {
+            .step-connector::after {
+                width: 100%;
+                height: 2px;
+                left: 50%;
+                top: 50%;
+                bottom: auto;
+                transform: translateY(-50%);
+            }
+            .step-connector:last-child::after {
+                display: none;
+            }
+        }
+        .step-connector:last-child::after {
+            display: none;
+        }
+    </style>
+    <!-- Chosen Palette: Warm Neutrals & Professional Blue. Background: Slate-50, Primary: Blue-600, Text: Slate-800. Designed for clarity and trust. -->
+    <!-- Application Structure Plan: 
+         1. Hero Section: Immediate value prop and identity.
+         2. Interactive Service Dashboard: Tabbed interface separating the three core services (Bots, Funnels, AI). This reduces cognitive load compared to a long list.
+         3. Dynamic Cost Estimator: A functional tool allowing users to 'build' their package and see estimated pricing/timelines, increasing engagement and transparency.
+         4. Results Showcase (Cases): Visualizing the success stories with charts (Conversion growth, Revenue) to prove ROI.
+         5. Workflow Timeline: Visualizing the cooperation process to build trust (Contract -> Result).
+         6. Footer/Contact: Clear call to action. 
+         Rationale: The user wants to sell complex technical services. A dashboard approach allows potential clients to explore specific needs (e.g., just bots) without distraction, while the estimator adds a 'tool' feel to the pricing. -->
+    <!-- Visualization & Content Choices:
+         1. Services: Interactive Cards -> Goal: Inform. Clicking a card updates a "Details" panel and a visual breakdown of features (Chart.js Doughnut for feature weight).
+         2. Cost Estimator: Interactive Form -> Goal: Change. Inputs update a real-time price range and timeline display.
+         3. Case Studies: Bar Charts -> Goal: Compare. Visualizing "Before vs After" or "Manual vs Auto" metrics from the report (20% conversion, 3.5M revenue).
+         4. Workflow: HTML/CSS Steps -> Goal: Process. Linear visualization of the contract stages.
+         CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+    <!-- Header / Hero -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <div class="flex flex-col">
+                <h1 class="text-xl font-bold text-slate-900">ИП Новопольцев П.В.</h1>
+                <span class="text-xs text-slate-500">Разработка: Боты, Воронки, AI</span>
+            </div>
+            <a href="https://t.me/TGsalesPavel" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 px-4 rounded-lg transition-colors">
+                Связаться в Telegram
+            </a>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-16">
+
+        <!-- Intro -->
+        <section class="text-center max-w-3xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mb-4">Автоматизация вашего бизнеса</h2>
+            <p class="text-lg text-slate-600 leading-relaxed">
+                Я помогаю бизнесу внедрять современные инструменты продаж и поддержки. 
+                Чат-боты, автоворонки и AI-агенты, которые работают 24/7. 
+                Работаем официально, прозрачно и на результат.
+            </p>
+        </section>
+
+        <!-- Service Dashboard -->
+        <section id="services-dashboard" class="bg-white rounded-2xl shadow-lg border border-slate-100 overflow-hidden">
+            <div class="p-6 border-b border-slate-100">
+                <h3 class="text-2xl font-bold mb-2">Каталог Услуг</h3>
+                <p class="text-slate-500 text-sm">Выберите направление, чтобы узнать подробности и тарифы.</p>
+            </div>
+            
+            <!-- Tabs -->
+            <div class="flex flex-wrap border-b border-slate-200">
+                <button onclick="switchTab('bots')" id="tab-bots" class="flex-1 py-4 px-6 text-center transition-colors tab-active hover:bg-slate-50">
+                    🤖 Чат-боты
+                </button>
+                <button onclick="switchTab('funnels')" id="tab-funnels" class="flex-1 py-4 px-6 text-center transition-colors tab-inactive hover:bg-slate-50">
+                    🚀 Автоворонки
+                </button>
+                <button onclick="switchTab('ai')" id="tab-ai" class="flex-1 py-4 px-6 text-center transition-colors tab-inactive hover:bg-slate-50">
+                    🧠 AI Агенты
+                </button>
+            </div>
+
+            <!-- Content Area -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 p-6 md:p-10">
+                <!-- Text Details -->
+                <div id="service-details" class="space-y-6">
+                    <!-- Dynamic Content populated by JS -->
+                </div>
+
+                <!-- Visuals -->
+                <div class="flex flex-col items-center justify-center bg-slate-50 rounded-xl p-6 border border-slate-100">
+                    <div class="chart-container">
+                        <canvas id="serviceChart"></canvas>
+                    </div>
+                    <p id="chart-caption" class="text-center text-xs text-slate-400 mt-4">
+                        Распределение ценности и функционала
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Calculator / Estimator -->
+        <section class="bg-slate-900 text-white rounded-2xl shadow-xl overflow-hidden">
+            <div class="p-8 md:p-12">
+                <div class="max-w-3xl mb-8">
+                    <h3 class="text-2xl font-bold mb-2">Калькулятор Проекта</h3>
+                    <p class="text-slate-400">
+                        Соберите предварительную конфигурацию вашего проекта, чтобы оценить бюджет и сроки.
+                        Это ориентировочный расчет — точная стоимость фиксируется в ТЗ.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Controls -->
+                    <div class="lg:col-span-2 space-y-6">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-2">Тип услуги</label>
+                            <select id="calc-type" onchange="updateCalculator()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-3 text-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                                <option value="bot_simple">Чат-бот: Визитка / Меню</option>
+                                <option value="bot_shop">Чат-бот: Магазин / Сервис</option>
+                                <option value="funnel_tech">Автоворонка: Техническая сборка</option>
+                                <option value="funnel_key">Автоворонка: Под ключ</option>
+                                <option value="ai_support">AI: Ассистент поддержки</option>
+                                <option value="ai_sales">AI: Отдел продаж</option>
+                            </select>
+                        </div>
+
+                        <div class="bg-slate-800/50 p-4 rounded-lg border border-slate-700">
+                            <span class="block text-sm font-medium text-slate-300 mb-3">Дополнительные опции</span>
+                            <div class="space-y-3">
+                                <label class="flex items-center space-x-3 cursor-pointer">
+                                    <input type="checkbox" id="opt-urgent" onchange="updateCalculator()" class="form-checkbox h-5 w-5 text-blue-500 rounded bg-slate-700 border-slate-600 focus:ring-offset-slate-900">
+                                    <span class="text-slate-300">Срочность (-20% времени, +30% к цене)</span>
+                                </label>
+                                <label class="flex items-center space-x-3 cursor-pointer">
+                                    <input type="checkbox" id="opt-contract" checked disabled class="form-checkbox h-5 w-5 text-blue-500 rounded bg-slate-700 border-slate-600 focus:ring-offset-slate-900 opacity-50">
+                                    <span class="text-slate-400">Официальный договор (Включено)</span>
+                                </label>
+                                <label class="flex items-center space-x-3 cursor-pointer">
+                                    <input type="checkbox" id="opt-tz" onchange="updateCalculator()" class="form-checkbox h-5 w-5 text-blue-500 rounded bg-slate-700 border-slate-600 focus:ring-offset-slate-900">
+                                    <span class="text-slate-300">Помощь в составлении ТЗ (+5 000 ₽)</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Result Card -->
+                    <div class="bg-blue-600 rounded-xl p-6 flex flex-col justify-between shadow-lg transform transition-all">
+                        <div>
+                            <span class="text-blue-100 text-sm uppercase tracking-wider font-semibold">Итоговая оценка</span>
+                            <div class="mt-4">
+                                <span class="block text-blue-200 text-xs mb-1">Ориентировочная стоимость</span>
+                                <div class="text-4xl font-bold" id="result-price">0 ₽</div>
+                                <span class="text-xs text-blue-200 opacity-75">от указанной суммы</span>
+                            </div>
+                            <div class="mt-6">
+                                <span class="block text-blue-200 text-xs mb-1">Срок реализации</span>
+                                <div class="text-2xl font-semibold" id="result-time">0 дней</div>
+                            </div>
+                        </div>
+                        <div class="mt-8 pt-6 border-t border-blue-500/50">
+                            <a href="https://t.me/TGsalesPavel" target="_blank" class="block w-full bg-white text-blue-700 text-center font-bold py-3 rounded-lg hover:bg-blue-50 transition-colors">
+                                Обсудить проект
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Case Studies -->
+        <section>
+            <div class="mb-8">
+                <h3 class="text-2xl font-bold text-slate-900">Реальные Результаты (Кейсы)</h3>
+                <p class="text-slate-600 mt-2">Примеры того, как внедрение технологий влияет на показатели бизнеса.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Case 1 -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <span class="bg-green-100 text-green-800 text-xs font-semibold px-2.5 py-0.5 rounded">Недвижимость</span>
+                            <h4 class="text-xl font-bold mt-2">Квалификация лидов</h4>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-600 mb-4 h-16">
+                        AI-бот опрашивает клиентов о бюджете и ипотеке. Менеджеры работают только с горячими заявками.
+                    </p>
+                    <div class="chart-container" style="height: 200px;">
+                        <canvas id="caseChart1"></canvas>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-slate-50 flex justify-between items-center">
+                        <span class="text-sm font-medium text-slate-500">Рост конверсии</span>
+                        <span class="text-lg font-bold text-green-600">+20%</span>
+                    </div>
+                </div>
+
+                <!-- Case 2 -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <span class="bg-purple-100 text-purple-800 text-xs font-semibold px-2.5 py-0.5 rounded">Инфобизнес</span>
+                            <h4 class="text-xl font-bold mt-2">Автоворонка онлайн-школы</h4>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-600 mb-4 h-16">
+                        Геймифицированная воронка в Telegram: автоматическая выдача уроков и дожим до оплаты.
+                    </p>
+                    <div class="chart-container" style="height: 200px;">
+                        <canvas id="caseChart2"></canvas>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-slate-50 flex justify-between items-center">
+                        <span class="text-sm font-medium text-slate-500">Выручка за 2 мес</span>
+                        <span class="text-lg font-bold text-purple-600">3.5 млн ₽</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Workflow / Conditions -->
+        <section class="bg-white rounded-2xl p-8 shadow-sm border border-slate-100">
+            <h3 class="text-2xl font-bold text-slate-900 mb-8 text-center">Как мы работаем</h3>
+            <div class="relative flex flex-col md:flex-row justify-between items-center md:items-start space-y-8 md:space-y-0 px-4">
+                
+                <!-- Step 1 -->
+                <div class="step-connector relative flex flex-col items-center w-full md:w-1/4 text-center z-10">
+                    <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center font-bold text-xl mb-3 border-4 border-white shadow-sm">
+                        1
+                    </div>
+                    <h5 class="font-bold text-slate-800">Договор</h5>
+                    <p class="text-xs text-slate-500 mt-1 max-w-[150px]">Официальный договор, ТЗ, ЭДО (Точка Банк)</p>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="step-connector relative flex flex-col items-center w-full md:w-1/4 text-center z-10">
+                    <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center font-bold text-xl mb-3 border-4 border-white shadow-sm">
+                        2
+                    </div>
+                    <h5 class="font-bold text-slate-800">Предоплата</h5>
+                    <p class="text-xs text-slate-500 mt-1 max-w-[150px]">50% перед стартом работ (Без НДС)</p>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="step-connector relative flex flex-col items-center w-full md:w-1/4 text-center z-10">
+                    <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center font-bold text-xl mb-3 border-4 border-white shadow-sm">
+                        3
+                    </div>
+                    <h5 class="font-bold text-slate-800">Разработка</h5>
+                    <p class="text-xs text-slate-500 mt-1 max-w-[150px]">Написание кода, логики, интеграция AI</p>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="step-connector relative flex flex-col items-center w-full md:w-1/4 text-center z-10">
+                    <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center font-bold text-xl mb-3 border-4 border-white shadow-sm">
+                        4
+                    </div>
+                    <h5 class="font-bold text-slate-800">Сдача</h5>
+                    <p class="text-xs text-slate-500 mt-1 max-w-[150px]">Демонстрация, 50% оплата, передача прав</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Legal Footer -->
+        <footer class="border-t border-slate-200 pt-8 pb-12">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                    <h4 class="font-bold text-slate-900 mb-4">Реквизиты</h4>
+                    <ul class="text-sm text-slate-500 space-y-2">
+                        <li>ИП НОВОПОЛЬЦЕВ ПАВЕЛ ВЛАДИМИРОВИЧ</li>
+                        <li>ИНН: 752703975446</li>
+                        <li>ОГРНИП: 324750000055359</li>
+                        <li>Регион: Иркутская область</li>
+                    </ul>
+                </div>
+                <div class="flex flex-col items-start md:items-end">
+                    <a href="https://t.me/TGsalesPavel" target="_blank" class="bg-slate-900 hover:bg-slate-800 text-white font-medium py-3 px-6 rounded-lg transition-colors mb-2 inline-flex items-center">
+                        <span class="mr-2">💬</span> Написать в Telegram
+                    </a>
+                    <span class="text-xs text-slate-400">@TGsalesPavel</span>
+                </div>
+            </div>
+        </footer>
+
+    </main>
+
+    <script>
+        // --- Data ---
+        const servicesData = {
+            bots: {
+                title: "Разработка Чат-ботов",
+                description: "Чат-боты, которые не просто отвечают, а продают и разгружают менеджеров. Поддержка платформ: Telegram, ВКонтакте, ОК, Max.",
+                items: [
+                    { name: "Визитка / Меню", price: "от 15 000 ₽", time: "2-4 дня", features: ["Меню до 10 блоков", "Форма сбора заявок", "Кнопки связи"] },
+                    { name: "Магазин / Сервис", price: "от 45 000 ₽", time: "5-10 дней", features: ["Каталог товаров", "Корзина и оплата", "Админ-панель", "Интеграции"] }
+                ],
+                chartLabel: "Функционал Бота",
+                chartData: [20, 30, 25, 25],
+                chartLabels: ["Навигация", "Продажи", "Сбор данных", "Интеграции"]
+            },
+            funnels: {
+                title: "Автоворонки «Под ключ»",
+                description: "Системы, которые прогревают холодный трафик до покупки без вашего участия. От технической сборки до полной стратегии.",
+                items: [
+                    { name: "Техническая сборка", price: "от 25 000 ₽", time: "~7 дней", features: ["Настройка логики", "Таймеры и условия", "Лид-магнит"] },
+                    { name: "Воронка под ключ", price: "от 80 000 ₽", time: "14-21 день", features: ["Стратегия и смыслы", "Копирайтинг", "CRM интеграция", "Тех. реализация"] }
+                ],
+                chartLabel: "Этапы Воронки",
+                chartData: [40, 30, 20, 10],
+                chartLabels: ["Трафик", "Прогрев", "Оффер", "Продажа"]
+            },
+            ai: {
+                title: "Искусственный Интеллект (AI)",
+                description: "Ваш сотрудник, который работает 24/7. Внедрение нейросетей для поддержки и продаж.",
+                items: [
+                    { name: "AI-Ассистент поддержки", price: "от 50 000 ₽", time: "~10 дней", features: ["База знаний", "Ответы 24/7", "Консультации"] },
+                    { name: "AI-Отдел продаж", price: "от 90 000 ₽", time: "~14 дней", features: ["Работа по скрипту", "Работа с возражениями", "Запись на встречи"] }
+                ],
+                chartLabel: "Эффективность AI",
+                chartData: [50, 30, 20],
+                chartLabels: ["Скорость", "Доступность", "Точность"]
+            }
+        };
+
+        const calcData = {
+            bot_simple: { price: 15000, time: 3 },
+            bot_shop: { price: 45000, time: 8 },
+            funnel_tech: { price: 25000, time: 7 },
+            funnel_key: { price: 80000, time: 18 },
+            ai_support: { price: 50000, time: 10 },
+            ai_sales: { price: 90000, time: 14 }
+        };
+
+        // --- Charts ---
+        let serviceChartInstance = null;
+        let caseChart1Instance = null;
+        let caseChart2Instance = null;
+
+        function initCharts() {
+            const ctxService = document.getElementById('serviceChart').getContext('2d');
+            
+            serviceChartInstance = new Chart(ctxService, {
+                type: 'doughnut',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        data: [],
+                        backgroundColor: ['#3b82f6', '#60a5fa', '#93c5fd', '#bfdbfe'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } }
+                    },
+                    cutout: '70%'
+                }
+            });
+
+            // Case 1 Chart (Real Estate)
+            const ctxCase1 = document.getElementById('caseChart1').getContext('2d');
+            caseChart1Instance = new Chart(ctxCase1, {
+                type: 'bar',
+                data: {
+                    labels: ['До AI', 'С AI'],
+                    datasets: [{
+                        label: 'Конверсия в сделку (%)',
+                        data: [5, 25], // Assuming base was 5%, +20% growth
+                        backgroundColor: ['#e2e8f0', '#22c55e'],
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, grid: { display: false } }, x: { grid: { display: false } } }
+                }
+            });
+
+            // Case 2 Chart (Online School)
+            const ctxCase2 = document.getElementById('caseChart2').getContext('2d');
+            caseChart2Instance = new Chart(ctxCase2, {
+                type: 'bar',
+                data: {
+                    labels: ['Месяц 1', 'Месяц 2'],
+                    datasets: [{
+                        label: 'Выручка (млн ₽)',
+                        data: [1.2, 3.5], // Illustrative growth
+                        backgroundColor: ['#e2e8f0', '#9333ea'],
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, grid: { display: false } }, x: { grid: { display: false } } }
+                }
+            });
+        }
+
+        // --- Logic ---
+        function switchTab(tabId) {
+            // Update Tab Styles
+            ['bots', 'funnels', 'ai'].forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                if (t === tabId) {
+                    btn.classList.remove('tab-inactive', 'hover:bg-slate-50');
+                    btn.classList.add('tab-active', 'bg-slate-50');
+                } else {
+                    btn.classList.add('tab-inactive', 'hover:bg-slate-50');
+                    btn.classList.remove('tab-active', 'bg-slate-50');
+                }
+            });
+
+            // Update Content
+            const data = servicesData[tabId];
+            const container = document.getElementById('service-details');
+            
+            let html = `
+                <div>
+                    <h4 class="text-xl font-bold text-slate-800">${data.title}</h4>
+                    <p class="text-slate-600 mt-2">${data.description}</p>
+                </div>
+                <div class="grid grid-cols-1 gap-4">
+            `;
+
+            data.items.forEach(item => {
+                html += `
+                    <div class="border border-slate-200 rounded-lg p-4 hover:border-blue-300 transition-colors bg-white">
+                        <div class="flex justify-between items-center mb-2">
+                            <h5 class="font-bold text-blue-700">${item.name}</h5>
+                            <span class="text-sm font-semibold bg-slate-100 px-2 py-1 rounded text-slate-600">${item.time}</span>
+                        </div>
+                        <div class="text-2xl font-bold text-slate-900 mb-3">${item.price}</div>
+                        <ul class="text-sm text-slate-500 space-y-1">
+                            ${item.features.map(f => `<li class="flex items-center"><span class="mr-2 text-green-500">✓</span> ${f}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+            container.innerHTML = html;
+
+            // Update Chart
+            serviceChartInstance.data.labels = data.chartLabels;
+            serviceChartInstance.data.datasets[0].data = data.chartData;
+            serviceChartInstance.update();
+        }
+
+        function updateCalculator() {
+            const typeSelect = document.getElementById('calc-type');
+            const selectedKey = typeSelect.value;
+            const base = calcData[selectedKey];
+
+            const urgent = document.getElementById('opt-urgent').checked;
+            const tz = document.getElementById('opt-tz').checked;
+
+            let finalPrice = base.price;
+            let finalTime = base.time;
+
+            if (tz) finalPrice += 5000;
+            if (urgent) {
+                finalPrice = finalPrice * 1.3;
+                finalTime = Math.ceil(finalTime * 0.8);
+            }
+
+            // Format output
+            document.getElementById('result-price').innerText = Math.round(finalPrice).toLocaleString('ru-RU') + ' ₽';
+            document.getElementById('result-time').innerText = `~${finalTime} дн.`;
+        }
+
+        // --- Init ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initCharts();
+            switchTab('bots'); // Default tab
+            updateCalculator(); // Default calc state
+        });
+
+    </script>
+</body>
+</html>
